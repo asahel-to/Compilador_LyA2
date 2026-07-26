@@ -1,0 +1,5 @@
+﻿bin/
+backups/
+*.class
+test_area/backup_*/
+

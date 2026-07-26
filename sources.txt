@@ -1,24 +1,32 @@
-﻿C:\Users\saule\OneDrive\Documentos\Lenguajes y Autómatas\SortScript - Compilador\src\lexico\AFD.java
-C:\Users\saule\OneDrive\Documentos\Lenguajes y Autómatas\SortScript - Compilador\src\lexico\SortScriptAFD.java
-C:\Users\saule\OneDrive\Documentos\Lenguajes y Autómatas\SortScript - Compilador\src\lexico\TipoToken.java
-C:\Users\saule\OneDrive\Documentos\Lenguajes y Autómatas\SortScript - Compilador\src\lexico\Token.java
-C:\Users\saule\OneDrive\Documentos\Lenguajes y Autómatas\SortScript - Compilador\src\lexico\Tokenizador.java
-C:\Users\saule\OneDrive\Documentos\Lenguajes y Autómatas\SortScript - Compilador\src\parser\ErrorCompilacion.java
-C:\Users\saule\OneDrive\Documentos\Lenguajes y Autómatas\SortScript - Compilador\src\parser\Errores.java
-C:\Users\saule\OneDrive\Documentos\Lenguajes y Autómatas\SortScript - Compilador\src\parser\NodoArbol.java
-C:\Users\saule\OneDrive\Documentos\Lenguajes y Autómatas\SortScript - Compilador\src\parser\ParserLL1.java
-C:\Users\saule\OneDrive\Documentos\Lenguajes y Autómatas\SortScript - Compilador\src\parser\SemanticAnalyzer.java
-C:\Users\saule\OneDrive\Documentos\Lenguajes y Autómatas\SortScript - Compilador\src\parser\SymbolTable.java
-C:\Users\saule\OneDrive\Documentos\Lenguajes y Autómatas\SortScript - Compilador\src\parser\TablaErrores.java
-C:\Users\saule\OneDrive\Documentos\Lenguajes y Autómatas\SortScript - Compilador\src\tests\DebugAst.java
-C:\Users\saule\OneDrive\Documentos\Lenguajes y Autómatas\SortScript - Compilador\src\tests\SemanticTests.java
-C:\Users\saule\OneDrive\Documentos\Lenguajes y Autómatas\SortScript - Compilador\src\tests\ValidationTests.java
-C:\Users\saule\OneDrive\Documentos\Lenguajes y Autómatas\SortScript - Compilador\src\ui\CompiladorUI.java
-C:\Users\saule\OneDrive\Documentos\Lenguajes y Autómatas\SortScript - Compilador\src\ui\PanelArbol.java
-C:\Users\saule\OneDrive\Documentos\Lenguajes y Autómatas\SortScript - Compilador\src\ui\PanelReferenciaErrores.java
-C:\Users\saule\OneDrive\Documentos\Lenguajes y Autómatas\SortScript - Compilador\src\ui\TextLineNumber.java
-C:\Users\saule\OneDrive\Documentos\Lenguajes y Autómatas\SortScript - Compilador\src\ui\VentanaArbol.java
-C:\Users\saule\OneDrive\Documentos\Lenguajes y Autómatas\SortScript - Compilador\ComprehensiveErrorTests.java
-C:\Users\saule\OneDrive\Documentos\Lenguajes y Autómatas\SortScript - Compilador\LexicalEdgeTests.java
-C:\Users\saule\OneDrive\Documentos\Lenguajes y Autómatas\SortScript - Compilador\ParserEdgeTests.java
-C:\Users\saule\OneDrive\Documentos\Lenguajes y Autómatas\SortScript - Compilador\SemanticEdgeTests.java
+﻿C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\lexico\AFD.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\lexico\SortScriptAFD.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\lexico\TipoToken.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\lexico\Token.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\lexico\Tokenizador.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\parser\ErrorCompilacion.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\parser\Errores.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\parser\GeneradorCodigoIntermedio.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\parser\GeneradorTresDirecciones.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\parser\NodoArbol.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\parser\ParserLL1.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\parser\ParserTAC.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\parser\SemanticAnalyzer.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\parser\SymbolTable.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\parser\TablaErrores.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\runtime\BackupManager.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\runtime\SizeParser.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\runtime\SortScriptVM.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\tests\DebugAst.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\tests\PruebasCodigoIntermedio.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\tests\PruebasParserTAC.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\tests\PruebasTresDirecciones.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\tests\SemanticTests.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\tests\TestError120.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\tests\ValidationTests.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\ui\CompiladorUI.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\ui\PanelArbol.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\ui\PanelReferenciaErrores.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\ui\TextLineNumber.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\ui\VentanaArbol.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\ui\VentanaCuadruplosLyA2.java
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\src\ui\VentanaTripletasLyA2.java
