@@ -1,0 +1,7 @@
+SortScript Backup Manifest
+Created: 20260726_092323
+Session dir: C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\backups\session_20260726_092323
+Operations: 2
+
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\test_area\origen\Cheat Sheet.pdf -> C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\backups\session_20260726_092323\Cheat Sheet.pdf
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\test_area\origen\Fichero Compacto.pdf -> C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\backups\session_20260726_092323\Fichero Compacto.pdf
