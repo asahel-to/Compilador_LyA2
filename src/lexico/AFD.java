@@ -268,7 +268,7 @@ public class AFD {
     }
 
     // Patrón de caracteres válidos dentro de una ruta de archivo
-    private static final String CHARS_RUTA = "[a-zA-Z0-9_ .:\\-/\\\\]";
+    private static final String CHARS_RUTA = "[a-zA-Z0-9áéíóúñüÁÉÍÓÚÑÜ .:\\-/\\\\]";
 
     // ─────────────────────────────────────────────────────────────
     // Clasifica tokens especiales SIN usar el autómata,

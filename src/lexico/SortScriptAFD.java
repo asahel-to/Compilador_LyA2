@@ -44,6 +44,10 @@ public class SortScriptAFD {
         String simbolos = "+-=<>!.,(){}[]/*\" _\t\n\r&|\\";
         for (char c : simbolos.toCharArray()) alfabeto.add(c);
 
+        // Caracteres acentuados y especiales del español (para rutas y cadenas)
+        String acentuados = "áéíóúñüÁÉÍÓÚÑÜ";
+        for (char c : acentuados.toCharArray()) alfabeto.add(c);
+
 
         // ── Estados base del autómata ─────────────────────────────
         estados.add("INICIO"); // Punto de partida para analizar cada token
