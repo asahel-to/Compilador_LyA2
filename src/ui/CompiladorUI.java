@@ -58,6 +58,7 @@ public class CompiladorUI extends JFrame {
     private JButton btnLimpiar;
     private JButton btnEjemplo;
     private JButton btnEjecutar;
+    private JButton btnGenerarAsm;
     private JToggleButton btnTema;
     private JToggleButton btnDryRun;
     private JLabel lblStatus;
@@ -205,6 +206,14 @@ public class CompiladorUI extends JFrame {
             }
         });
         der.add(btnVerArbol);
+
+        // Nuevo: exporta el TAC actual a un archivo .asm (8086 / EMU8086) con operaciones
+        // reales de archivo (move/copy/delete/rename via INT 21h) + contadores en el LCD.
+        // No toca ParserTAC ni la logica de Tripletas/Cuadruplos existente.
+        btnGenerarAsm = crearBoton("Generar ASM", new Color(60, 70, 95), new Color(120, 150, 220));
+        btnGenerarAsm.setEnabled(false);
+        btnGenerarAsm.addActionListener(e -> generarAsm());
+        der.add(btnGenerarAsm);
         // JButton btnTripletas = crearBoton("Tripletas", new Color(70, 80, 95), new Color(100, 120, 160));
         // btnTripletas.addActionListener(e -> {
         //     String tacActual = txtCodigoIntermedio != null ? txtCodigoIntermedio.getText() : "";
@@ -709,6 +718,7 @@ public class CompiladorUI extends JFrame {
         raizActual = null;
         btnVerArbol.setEnabled(false);
         btnEjecutar.setEnabled(false);
+        btnGenerarAsm.setEnabled(false);
         ultimoTAC = "";
         lblStatus.setText("  Analizando...");
         lblStatus.setForeground(TEXTO_SECUNDARIO);
@@ -780,6 +790,7 @@ public class CompiladorUI extends JFrame {
                 btnVerArbol.setEnabled(true);
                 ultimoTAC = codigoIntermedio;
                 btnEjecutar.setEnabled(!codigoIntermedio.trim().isEmpty());
+                btnGenerarAsm.setEnabled(!codigoIntermedio.trim().isEmpty());
             }
 
             StringBuilder rep = new StringBuilder();
@@ -848,6 +859,44 @@ public class CompiladorUI extends JFrame {
         }
     }
 
+    // Nuevo: genera el .asm (8086/EMU8086) a partir del TAC actual. Usa el mismo TAC en
+    // texto que ya usan "EJECUTAR" y "Cargar desde TAC" -- no depende de ParserTAC/cuadruplos.
+    private void generarAsm() {
+        if (ultimoTAC == null || ultimoTAC.trim().isEmpty()) {
+            txtConsola.setText("No hay c\u00f3digo TAC para generar el .asm.");
+            return;
+        }
+
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Guardar codigo objeto (.asm)");
+        chooser.setFileFilter(new FileNameExtensionFilter("Archivos ASM (*.asm)", "asm"));
+        chooser.setSelectedFile(new java.io.File("codigo_objeto.asm"));
+        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return;
+
+        java.io.File archivo = chooser.getSelectedFile();
+        if (!archivo.getName().toLowerCase().endsWith(".asm")) {
+            archivo = new java.io.File(archivo.getParentFile(), archivo.getName() + ".asm");
+        }
+
+        try {
+            GeneradorCodigoObjeto gen = new GeneradorCodigoObjeto();
+            gen.generarArchivo(ultimoTAC, archivo.getAbsolutePath());
+            panelLateral.setSelectedIndex(4); // Consola
+            txtConsola.setForeground(EXITO);
+            txtConsola.setText(">> CODIGO OBJETO GENERADO <<\n\n  Archivo: " + archivo.getAbsolutePath()
+                + "\n\n  Abrelo en EMU8086 y dale Compile/Emulate.\n"
+                + "  Si el .asm empieza con un bloque de ADVERTENCIAS, revisalo antes de ensamblar.\n");
+            lblStatus.setForeground(EXITO);
+            lblStatus.setText("  \u2713 .asm generado");
+        } catch (Exception ex) {
+            txtConsola.setForeground(ERROR_TXT);
+            txtConsola.setText("Error al generar el .asm:\n  " + ex.getMessage());
+            lblStatus.setForeground(ERROR_TXT);
+            lblStatus.setText("  Error al generar .asm: " + ex.getMessage());
+            ex.printStackTrace();
+        }
+    }
+
     private void limpiarInterfaz() {
         txtEntrada.setText("");
         modeloTablaTokens.setRowCount(0);
@@ -862,6 +911,7 @@ public class CompiladorUI extends JFrame {
         raizActual = null;
         btnVerArbol.setEnabled(false);
         btnEjecutar.setEnabled(false);
+        btnGenerarAsm.setEnabled(false);
         ultimoTAC = "";
         clearSemanticHighlights();
         
