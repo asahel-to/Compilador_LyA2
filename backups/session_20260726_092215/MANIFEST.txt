@@ -1,0 +1,6 @@
+SortScript Backup Manifest
+Created: 20260726_092215
+Session dir: C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\backups\session_20260726_092215
+Operations: 1
+
+C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\test_area\origen\documento.pdf -> C:\israe\Documents\Tec Docs\Verano 2026\Compilador_LyA2\backups\session_20260726_092215\documento.pdf
