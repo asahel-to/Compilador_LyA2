@@ -130,7 +130,13 @@ public class ParserLL1 {
     private NodoArbol scanStmt() {
         NodoArbol nodo = new NodoArbol("scanStmt");
         nodo.agregarHijo(match(TipoToken.KW_SCAN, "Se espera 'scan'."));
-        nodo.agregarHijo(match(TipoToken.LIT_RUTA, "Se espera una ruta despu\u00e9s de 'scan'."));
+        if (tokenActual().getTipo() == TipoToken.LIT_RUTA || tokenActual().getTipo() == TipoToken.LIT_CADENA) {
+            nodo.agregarHijo(match(tokenActual().getTipo(), "Se espera una ruta o cadena despu\u00e9s de 'scan'."));
+        } else {
+            errores.agregarError(TablaErrores.ERROR_EXPRESION_INVALIDA, tokenActual().getLinea(),
+                "Se espera una ruta o cadena despu\u00e9s de 'scan'.");
+            panico();
+        }
         nodo.agregarHijo(match(TipoToken.KW_AS, "Se espera 'as' despu\u00e9s de la ruta."));
         nodo.agregarHijo(match(TipoToken.IDENTIFICADOR, "Se espera un identificador despu\u00e9s de 'as'."));
         return nodo;
