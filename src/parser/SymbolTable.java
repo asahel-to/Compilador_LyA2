@@ -80,7 +80,7 @@ public class SymbolTable {
         // copy(src, dest) : void
         registerSignature(new FunctionSignature("copy", new String[]{"int","path"}, 2, 2, "void"));
         // rename(src, dest) : void
-        registerSignature(new FunctionSignature("rename", new String[]{"int","path"}, 2, 2, "void"));
+        registerSignature(new FunctionSignature("rename", new String[]{"int","string"}, 2, 2, "void"));
         // delete(target) : void
         registerSignature(new FunctionSignature("delete", new String[]{"int"}, 1, 1, "void"));
         // log(x [, level]) : void  (flexible types)

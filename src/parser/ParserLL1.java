@@ -349,6 +349,9 @@ public class ParserLL1 {
             case LIT_ENTERO:
                 nodo.agregarHijo(match(TipoToken.LIT_ENTERO, "Se esperaba un n\u00famero entero."));
                 break;
+            case LIT_CADENA:
+                nodo.agregarHijo(match(TipoToken.LIT_CADENA, "Se esperaba una cadena."));
+                break;
             default:
                 errores.agregarError(TablaErrores.ERROR_EXPRESION_INVALIDA,
                     tokenActual().getLinea(), "Se esperaba un literal v\u00e1lido (ruta, extensi\u00f3n, tama\u00f1o o n\u00famero).");
@@ -369,6 +372,7 @@ public class ParserLL1 {
             case LIT_EXT:
             case LIT_TAMANIO:
             case LIT_ENTERO:
+            case LIT_CADENA:
                 nodo.agregarHijo(literalRuta());
                 break;
             case PAR_ABRE:
