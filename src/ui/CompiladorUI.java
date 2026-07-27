@@ -15,6 +15,7 @@ import javax.swing.table.TableColumnModel;
 import javax.swing.text.*;
 import lexico.*;
 import parser.*;
+import runtime.*;
 
 public class CompiladorUI extends JFrame {
 
@@ -56,8 +57,11 @@ public class CompiladorUI extends JFrame {
     private JButton btnVerArbol;
     private JButton btnLimpiar;
     private JButton btnEjemplo;
+    private JButton btnEjecutar;
     private JToggleButton btnTema;
+    private JToggleButton btnDryRun;
     private JLabel lblStatus;
+    private String ultimoTAC = "";
 
     private Highlighter.HighlightPainter semHighlightPainter = new DefaultHighlighter.DefaultHighlightPainter(new Color(255,120,120,80));
     private java.util.List<Object> semanticHighlights = new java.util.ArrayList<>();
@@ -165,6 +169,31 @@ public class CompiladorUI extends JFrame {
         btnAnalizar.setPreferredSize(new Dimension(110, 30));
         btnAnalizar.addActionListener(e -> ejecutarAnalisis());
         der.add(btnAnalizar);
+
+        btnEjecutar = new JButton("EJECUTAR");
+        btnEjecutar.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        btnEjecutar.setForeground(Color.WHITE);
+        btnEjecutar.setBackground(ACENTO_TEAL);
+        btnEjecutar.setOpaque(true);
+        btnEjecutar.setBorderPainted(false);
+        btnEjecutar.setFocusPainted(false);
+        btnEjecutar.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btnEjecutar.setPreferredSize(new Dimension(110, 30));
+        btnEjecutar.setEnabled(false);
+        btnEjecutar.addActionListener(e -> ejecutarVM());
+        der.add(btnEjecutar);
+
+        btnDryRun = new JToggleButton("DRY");
+        btnDryRun.setFont(new Font("Segoe UI", Font.BOLD, 10));
+        btnDryRun.setToolTipText("Modo seguro: simula operaciones sin modificar archivos");
+        btnDryRun.setForeground(ACENTO_TEAL);
+        btnDryRun.setBackground(FONDO_TERCIARIO);
+        btnDryRun.setOpaque(true);
+        btnDryRun.setBorderPainted(false);
+        btnDryRun.setFocusPainted(false);
+        btnDryRun.setPreferredSize(new Dimension(50, 30));
+        btnDryRun.setSelected(true);
+        der.add(btnDryRun);
 
         btnVerArbol = crearBoton("\u00c1rbol", new Color(60, 80, 60), ACENTO_TEAL);
         btnVerArbol.setEnabled(false);
@@ -679,6 +708,8 @@ public class CompiladorUI extends JFrame {
         txtConsola.setText("");
         raizActual = null;
         btnVerArbol.setEnabled(false);
+        btnEjecutar.setEnabled(false);
+        ultimoTAC = "";
         lblStatus.setText("  Analizando...");
         lblStatus.setForeground(TEXTO_SECUNDARIO);
         clearSemanticHighlights();
@@ -747,6 +778,8 @@ public class CompiladorUI extends JFrame {
 
             if (contLex == 0 && contSin == 0 && contSem == 0) {
                 btnVerArbol.setEnabled(true);
+                ultimoTAC = codigoIntermedio;
+                btnEjecutar.setEnabled(!codigoIntermedio.trim().isEmpty());
             }
 
             StringBuilder rep = new StringBuilder();
@@ -757,6 +790,7 @@ public class CompiladorUI extends JFrame {
             if (contLex == 0 && contSin == 0 && contSem == 0) {
                 rep.append("\n\u2713 Compilaci\u00f3n exitosa. Sin errores.\n");
                 rep.append("  \u2192 Puedes ver el \u00e1rbol sint\u00e1ctico presionando \"\u00c1rbol\".\n");
+                rep.append("  \u2192 Presiona \"EJECUTAR\" para manipular archivos reales.\n");
                 txtConsola.setForeground(EXITO);
                 lblStatus.setForeground(EXITO);
                 lblStatus.setText("  \u2713 Compilaci\u00f3n exitosa");
@@ -777,6 +811,43 @@ public class CompiladorUI extends JFrame {
         }
     }
 
+    private void ejecutarVM() {
+        if (ultimoTAC == null || ultimoTAC.trim().isEmpty()) {
+            txtConsola.setText("No hay c\u00f3digo TAC para ejecutar.");
+            return;
+        }
+
+        panelLateral.setSelectedIndex(4); // Consola tab
+        lblStatus.setText("  Ejecutando...");
+        lblStatus.setForeground(ACENTO_TEAL);
+        txtConsola.setForeground(TEXTO_PRINCIPAL);
+
+        try {
+            SortScriptVM vm = new SortScriptVM();
+            vm.setDryRun(btnDryRun.isSelected());
+            vm.ejecutar(ultimoTAC);
+
+            StringBuilder sb = new StringBuilder();
+            sb.append(">> EJECUCI\u00d3N ").append(vm.isDryRun() ? "(DRY-RUN) " : "").append("<<\n\n");
+            for (String entry : vm.getLog()) {
+                sb.append("  ").append(entry).append("\n");
+            }
+            if (vm.isDryRun()) {
+                sb.append("\n  Modo DRY-RUN: No se modificaron archivos.\n");
+                sb.append("  Desactiva el bot\u00f3n DRY para ejecutar de verdad.\n");
+            }
+            txtConsola.setText(sb.toString());
+            lblStatus.setText("  \u2713 Ejecuci\u00f3n completada" + (vm.isDryRun() ? " (dry-run)" : ""));
+            lblStatus.setForeground(EXITO);
+        } catch (Exception ex) {
+            txtConsola.setForeground(ERROR_TXT);
+            txtConsola.setText("Error durante ejecuci\u00f3n:\n  " + ex.getMessage());
+            lblStatus.setForeground(ERROR_TXT);
+            lblStatus.setText("  Error en ejecuci\u00f3n: " + ex.getMessage());
+            ex.printStackTrace();
+        }
+    }
+
     private void limpiarInterfaz() {
         txtEntrada.setText("");
         modeloTablaTokens.setRowCount(0);
@@ -790,6 +861,8 @@ public class CompiladorUI extends JFrame {
         if (txtExpresionTresDirecciones != null) txtExpresionTresDirecciones.setText("");
         raizActual = null;
         btnVerArbol.setEnabled(false);
+        btnEjecutar.setEnabled(false);
+        ultimoTAC = "";
         clearSemanticHighlights();
         
     }
