@@ -86,7 +86,7 @@ public class GeneradorCodigoObjeto {
 
         StringBuilder asm = new StringBuilder();
         asm.append(".MODEL SMALL\n");
-        asm.append(".STACK 200H\n\n");
+        asm.append(".STACK\n\n");
         asm.append(".DATA\n");
         asm.append(data);
         asm.append(bufferComunes());
@@ -95,8 +95,14 @@ public class GeneradorCodigoObjeto {
         asm.append("    MOV AX, @DATA\n");
         asm.append("    MOV DS, AX\n");
         asm.append("    MOV ES, AX\n\n");
+        asm.append("    ; ---- device 3: Dot Matrix Display (2000h-2027h) - mensaje de inicio ----\n");
+        asm.append("    LEA SI, DOT_MSG_INICIO\n");
+        asm.append("    CALL MOSTRAR_DOT_MATRIX\n\n");
         asm.append(code);
-        asm.append("\n    ; ---- device 2: mostrar contadores reales en el LCD (2040h-206Fh) ----\n");
+        asm.append("\n    ; ---- device 3: Dot Matrix Display - mensaje de fin ----\n");
+        asm.append("    LEA SI, DOT_MSG_FIN\n");
+        asm.append("    CALL MOSTRAR_DOT_MATRIX\n\n");
+        asm.append("    ; ---- device 2: mostrar contadores reales en el LCD (2040h-206Fh) ----\n");
         asm.append("    CALL CONSTRUIR_MENSAJE_LCD\n");
         asm.append("    CALL MOSTRAR_LCD\n\n");
         asm.append("    MOV AH, 4CH\n");
@@ -104,6 +110,7 @@ public class GeneradorCodigoObjeto {
         asm.append("MAIN ENDP\n\n");
         asm.append(rutinasComunes());
         asm.append(rutinasLcd());
+        asm.append(rutinasDotMatrix());
         asm.append("END MAIN\n");
 
         if (!advertencias.isEmpty()) {
@@ -808,6 +815,20 @@ public class GeneradorCodigoObjeto {
         sb.append("    mensaje_lcd      DB 48 DUP(' ')\n");
         sb.append("    longitud_msj_lcd DW 0\n");
 
+        sb.append("    ; ---- device 3: Dot Matrix Display (2000h-2027h), 8 casillas de 5x7 puntos ----\n");
+        sb.append("    ; fuente 5x7 propia: cada letra = 5 bytes (uno por columna), bit0=fila de arriba\n");
+        sb.append("    DOT_MSG_INICIO DB 'EMPEZO',0\n");
+        sb.append("    DOT_MSG_FIN    DB 'TERMINO',0\n");
+        sb.append("    FUENTE_E DB 07FH,049H,049H,041H,000H\n");
+        sb.append("    FUENTE_M DB 07FH,002H,002H,07FH,000H\n");
+        sb.append("    FUENTE_P DB 07FH,009H,009H,00FH,000H\n");
+        sb.append("    FUENTE_Z DB 071H,049H,045H,043H,000H\n");
+        sb.append("    FUENTE_O DB 03EH,041H,041H,03EH,000H\n");
+        sb.append("    FUENTE_T DB 001H,001H,07FH,001H,000H\n");
+        sb.append("    FUENTE_R DB 07FH,009H,029H,04FH,000H\n");
+        sb.append("    FUENTE_I DB 041H,07FH,07FH,041H,000H\n");
+        sb.append("    FUENTE_N DB 07FH,00EH,038H,07FH,000H\n");
+
         for (Map.Entry<String, Simbolo> e : tabla.entrySet()) {
             String nombre = e.getKey();
             Simbolo s = e.getValue();
@@ -906,6 +927,75 @@ public class GeneradorCodigoObjeto {
         r.append("MLCD_LOOP:\n    CMP CX, 0\n    JE MLCD_FIN\n");
         r.append("    MOV AL, [SI]\n    OUT DX, AL\n    INC SI\n    INC DX\n    DEC CX\n    JMP MLCD_LOOP\n\n");
         r.append("MLCD_FIN:\n    POP SI\n    POP DX\n    POP CX\n    POP AX\n    RET\nMOSTRAR_LCD ENDP\n\n");
+
+        return r.toString();
+    }
+
+    // ==================== Device 3: Dot Matrix Display (2000h-2027h) ====================
+    // Mismo mecanismo que el LCD (puertos, OUT DX,AL), pero 8 casillas de 5 columnas cada
+    // una (40 puertos = 8 caracteres x 5 columnas). Fuente 5x7 propia, solo con las letras
+    // que se usan en "EMPEZO" / "TERMINO". Si aparece una letra no soportada, se deja en blanco.
+    private String rutinasDotMatrix() {
+        StringBuilder r = new StringBuilder();
+
+        r.append("; ==== MOSTRAR_DOT_MATRIX: escribe un mensaje (hasta 8 letras) en el Dot Matrix ====\n");
+        r.append("; Entrada: DS:SI = ASCIIZ del mensaje (mayusculas). Rellena con blanco lo que sobre.\n");
+        r.append("MOSTRAR_DOT_MATRIX PROC\n");
+        r.append("    PUSH AX\n    PUSH BX\n    PUSH CX\n    PUSH DX\n    PUSH SI\n\n");
+        r.append("    MOV DX, 2000H\n    MOV CX, 8\n");
+        r.append("MDM_LOOP:\n");
+        r.append("    CMP CX, 0\n    JE MDM_FIN\n");
+        r.append("    MOV AL, [SI]\n");
+        r.append("    CMP AL, 0\n    JE MDM_BLANCO\n");
+        r.append("    CALL DOT_BUSCAR_LETRA\n");
+        r.append("    CMP BX, -1\n    JE MDM_BLANCO\n");
+        r.append("    CALL DOT_ENVIAR_5\n");
+        r.append("    INC SI\n");
+        r.append("    JMP MDM_SIGUIENTE\n");
+        r.append("MDM_BLANCO:\n");
+        r.append("    CALL DOT_ENVIAR_BLANCO\n");
+        r.append("MDM_SIGUIENTE:\n");
+        r.append("    ADD DX, 5\n    DEC CX\n    JMP MDM_LOOP\n");
+        r.append("MDM_FIN:\n");
+        r.append("    POP SI\n    POP DX\n    POP CX\n    POP BX\n    POP AX\n    RET\n");
+        r.append("MOSTRAR_DOT_MATRIX ENDP\n\n");
+
+        r.append("; ==== DOT_BUSCAR_LETRA: AL=letra -> BX=offset a sus 5 bytes de fuente (o BX=-1) ====\n");
+        r.append("DOT_BUSCAR_LETRA PROC\n");
+        r.append("    CMP AL, 'E'\n    JNE DBL_M\n    LEA BX, FUENTE_E\n    RET\n");
+        r.append("DBL_M:\n    CMP AL, 'M'\n    JNE DBL_P\n    LEA BX, FUENTE_M\n    RET\n");
+        r.append("DBL_P:\n    CMP AL, 'P'\n    JNE DBL_Z\n    LEA BX, FUENTE_P\n    RET\n");
+        r.append("DBL_Z:\n    CMP AL, 'Z'\n    JNE DBL_O\n    LEA BX, FUENTE_Z\n    RET\n");
+        r.append("DBL_O:\n    CMP AL, 'O'\n    JNE DBL_T\n    LEA BX, FUENTE_O\n    RET\n");
+        r.append("DBL_T:\n    CMP AL, 'T'\n    JNE DBL_R\n    LEA BX, FUENTE_T\n    RET\n");
+        r.append("DBL_R:\n    CMP AL, 'R'\n    JNE DBL_I\n    LEA BX, FUENTE_R\n    RET\n");
+        r.append("DBL_I:\n    CMP AL, 'I'\n    JNE DBL_N\n    LEA BX, FUENTE_I\n    RET\n");
+        r.append("DBL_N:\n    CMP AL, 'N'\n    JNE DBL_NONE\n    LEA BX, FUENTE_N\n    RET\n");
+        r.append("DBL_NONE:\n    MOV BX, -1\n    RET\n");
+        r.append("DOT_BUSCAR_LETRA ENDP\n\n");
+
+        r.append("; ==== DOT_ENVIAR_5: envia los 5 bytes en DS:[BX] a los puertos DX..DX+4 ====\n");
+        r.append("DOT_ENVIAR_5 PROC\n");
+        r.append("    PUSH AX\n    PUSH DX\n");
+        r.append("    MOV AL, [BX]\n    OUT DX, AL\n    INC DX\n");
+        r.append("    MOV AL, [BX+1]\n    OUT DX, AL\n    INC DX\n");
+        r.append("    MOV AL, [BX+2]\n    OUT DX, AL\n    INC DX\n");
+        r.append("    MOV AL, [BX+3]\n    OUT DX, AL\n    INC DX\n");
+        r.append("    MOV AL, [BX+4]\n    OUT DX, AL\n");
+        r.append("    POP DX\n    POP AX\n    RET\n");
+        r.append("DOT_ENVIAR_5 ENDP\n\n");
+
+        r.append("; ==== DOT_ENVIAR_BLANCO: apaga las 5 columnas en los puertos DX..DX+4 ====\n");
+        r.append("DOT_ENVIAR_BLANCO PROC\n");
+        r.append("    PUSH AX\n    PUSH DX\n");
+        r.append("    MOV AL, 0\n");
+        r.append("    OUT DX, AL\n    INC DX\n");
+        r.append("    OUT DX, AL\n    INC DX\n");
+        r.append("    OUT DX, AL\n    INC DX\n");
+        r.append("    OUT DX, AL\n    INC DX\n");
+        r.append("    OUT DX, AL\n");
+        r.append("    POP DX\n    POP AX\n    RET\n");
+        r.append("DOT_ENVIAR_BLANCO ENDP\n\n");
 
         return r.toString();
     }
