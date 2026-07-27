@@ -57,6 +57,7 @@ public class CompiladorUI extends JFrame {
     private JButton btnVerArbol;
     private JButton btnLimpiar;
     private JButton btnEjemplo;
+    private JButton btnOptimizar;
     private JButton btnEjecutar;
     private JButton btnGenerarAsm;
     private JToggleButton btnTema;
@@ -154,6 +155,10 @@ public class CompiladorUI extends JFrame {
         btnEjemplo = crearBoton("Cargar Ejemplo", new Color(100, 100, 140), new Color(130, 130, 180));
         btnEjemplo.addActionListener(e -> cargarEjemplo());
         der.add(btnEjemplo);
+
+        btnOptimizar = crearBoton("Optimizar Codigo", new Color(40, 140, 60), new Color(60, 180, 80));
+        btnOptimizar.addActionListener(e -> abrirVideoOptimizacion());
+        der.add(btnOptimizar);
 
         btnLimpiar = crearBoton("Limpiar", new Color(80, 60, 60), new Color(180, 100, 100));
         btnLimpiar.addActionListener(e -> limpiarInterfaz());
@@ -933,6 +938,21 @@ public class CompiladorUI extends JFrame {
                 JOptionPane.showMessageDialog(this, "Error al leer el archivo: " + ex.getMessage(),
                     "Error", JOptionPane.ERROR_MESSAGE);
             }
+        }
+    }
+
+    private void abrirVideoOptimizacion() {
+        try {
+            java.io.File video = new java.io.File("src/Video/op.mp4");
+            if (!video.exists()) {
+                JOptionPane.showMessageDialog(this, "No se encontro el video: " + video.getAbsolutePath(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            Desktop.getDesktop().open(video);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Error al abrir el video: " + ex.getMessage(),
+                "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
