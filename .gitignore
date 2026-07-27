@@ -1,2 +1,10 @@
+<<<<<<< HEAD
+﻿bin/
+backups/
+*.class
+test_area/backup_*/
+
+=======
 *.class
 backups/
+>>>>>>> a27b8021aa72374e1705cb47984f54b8106aec7a

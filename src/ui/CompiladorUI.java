@@ -781,9 +781,9 @@ public class CompiladorUI extends JFrame {
             String codigoIntermedio = "";
             if (raizActual != null) {
                 codigoIntermedio = new GeneradorCodigoIntermedio().generar(raizActual);
-                txtCodigoIntermedio.setText(codigoIntermedio.isEmpty() ? "No hay código intermedio generado." : codigoIntermedio);
+                txtCodigoIntermedio.setText(codigoIntermedio.isEmpty() ? "No hay c\u00f3digo intermedio generado." : codigoIntermedio);
             } else {
-                txtCodigoIntermedio.setText("" );
+                txtCodigoIntermedio.setText("");
             }
 
             if (contLex == 0 && contSin == 0 && contSem == 0) {

@@ -130,7 +130,13 @@ public class ParserLL1 {
     private NodoArbol scanStmt() {
         NodoArbol nodo = new NodoArbol("scanStmt");
         nodo.agregarHijo(match(TipoToken.KW_SCAN, "Se espera 'scan'."));
-        nodo.agregarHijo(match(TipoToken.LIT_RUTA, "Se espera una ruta despu\u00e9s de 'scan'."));
+        if (tokenActual().getTipo() == TipoToken.LIT_RUTA || tokenActual().getTipo() == TipoToken.LIT_CADENA) {
+            nodo.agregarHijo(match(tokenActual().getTipo(), "Se espera una ruta o cadena despu\u00e9s de 'scan'."));
+        } else {
+            errores.agregarError(TablaErrores.ERROR_EXPRESION_INVALIDA, tokenActual().getLinea(),
+                "Se espera una ruta o cadena despu\u00e9s de 'scan'.");
+            panico();
+        }
         nodo.agregarHijo(match(TipoToken.KW_AS, "Se espera 'as' despu\u00e9s de la ruta."));
         nodo.agregarHijo(match(TipoToken.IDENTIFICADOR, "Se espera un identificador despu\u00e9s de 'as'."));
         return nodo;
@@ -349,6 +355,9 @@ public class ParserLL1 {
             case LIT_ENTERO:
                 nodo.agregarHijo(match(TipoToken.LIT_ENTERO, "Se esperaba un n\u00famero entero."));
                 break;
+            case LIT_CADENA:
+                nodo.agregarHijo(match(TipoToken.LIT_CADENA, "Se esperaba una cadena."));
+                break;
             default:
                 errores.agregarError(TablaErrores.ERROR_EXPRESION_INVALIDA,
                     tokenActual().getLinea(), "Se esperaba un literal v\u00e1lido (ruta, extensi\u00f3n, tama\u00f1o o n\u00famero).");
@@ -369,6 +378,7 @@ public class ParserLL1 {
             case LIT_EXT:
             case LIT_TAMANIO:
             case LIT_ENTERO:
+            case LIT_CADENA:
                 nodo.agregarHijo(literalRuta());
                 break;
             case PAR_ABRE:
